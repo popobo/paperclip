@@ -1,5 +1,6 @@
 import { createProviderStoppedBoundary } from "@paperclipai/adapter-utils/provider-stopped-boundary";
 import { createUsageCheckpointLog } from "@paperclipai/adapter-utils/usage-checkpoint";
+import { spawn as spawnProcess } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -233,6 +234,36 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
     legacyRemoteExecution: ctx.executionTransport?.remoteExecution,
   });
   const executionTargetIsRemote = adapterExecutionTargetIsRemote(executionTarget);
+
+  // OpenCode 2.x removed the `run --dir` flag (the CLI now uses its spawn cwd);
+  // 1.x still needs it because it prefers the inherited PWD over process.cwd().
+  // Detect the CLI major version once per command so both lines keep working.
+  let dirFlagSupported: boolean | null = null;
+  const opencodeRunSupportsDirFlag = async (): Promise<boolean> => {
+    if (dirFlagSupported !== null) return dirFlagSupported;
+    try {
+      const output = await new Promise<string>((resolve, reject) => {
+        const child = spawnProcess(command, ["--version"], {
+          env: process.env,
+          stdio: ["ignore", "pipe", "ignore"],
+        });
+        let out = "";
+        child.stdout?.on("data", (chunk: Buffer) => {
+          out += chunk.toString();
+        });
+        child.on("error", reject);
+        child.on("close", (code) =>
+          code === 0 ? resolve(out) : reject(new Error(`opencode --version exited with ${code}`)),
+        );
+      });
+      const match = /v?(\d+)\./.exec(output.trim());
+      dirFlagSupported = match ? Number(match[1]) < 2 : true;
+    } catch {
+      // Unknown CLI: keep the historical 1.x behavior.
+      dirFlagSupported = true;
+    }
+    return dirFlagSupported;
+  };
 
   const promptTemplate = asString(
     config.promptTemplate,
@@ -623,7 +654,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
       const printLogs = isTruthyEnvFlag(
         env.PAPERCLIP_OPENCODE_PRINT_LOGS ?? process.env.PAPERCLIP_OPENCODE_PRINT_LOGS,
       );
-      const buildArgs = (resumeSessionId: string | null) => {
+      const buildArgs = async (resumeSessionId: string | null) => {
         const args = ["run", "--format", "json"];
         if (printLogs) args.push("--print-logs");
         if (resumeSessionId) args.push("--session", resumeSessionId);
@@ -631,9 +662,13 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
         if (variant) args.push("--variant", variant);
         // OpenCode prefers the inherited PWD over process.cwd(). Use the realized
         // workspace unless the operator already selected a directory explicitly.
+        // 2.x CLIs dropped `--dir` and inherit the spawn cwd instead.
         const optionTerminator = extraArgs.indexOf("--");
         const extraOptionArgs = optionTerminator === -1 ? extraArgs : extraArgs.slice(0, optionTerminator);
-        if (!extraOptionArgs.some((arg) => arg === "--dir" || arg.startsWith("--dir="))) {
+        if (
+          !extraOptionArgs.some((arg) => arg === "--dir" || arg.startsWith("--dir=")) &&
+          (await opencodeRunSupportsDirFlag())
+        ) {
           args.push("--dir", effectiveExecutionCwd);
         }
         if (extraArgs.length > 0) args.push(...extraArgs);
@@ -649,7 +684,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
           selectInitialCommunicationGuidance(context, { resumedSession: Boolean(resumeSessionId) }),
           basePrompt,
         ]);
-        const args = buildArgs(resumeSessionId);
+        const args = await buildArgs(resumeSessionId);
         if (onMeta) {
           await onMeta({
             adapterType: "opencode_local",

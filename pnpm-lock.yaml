@@ -956,6 +956,9 @@ importers:
       '@grpc/grpc-js':
         specifier: 1.14.5
         version: 1.14.5
+      '@larksuiteoapi/node-sdk':
+        specifier: 1.77.0
+        version: 1.77.0
       '@modelcontextprotocol/sdk':
         specifier: ^1.31.0
         version: 1.31.0(zod@4.6.7)
@@ -1092,8 +1095,8 @@ importers:
         specifier: ^11.0.4
         version: 11.0.4
       opencode-ai:
-        specifier: 1.18.34
-        version: 1.18.34
+        specifier: npm:@opencode/cli@2.4.4
+        version: '@opencode/cli@2.4.4'
       pino:
         specifier: ^10.0.0
         version: 10.3.1
@@ -3090,6 +3093,9 @@ packages:
   '@js-sdsl/ordered-map@4.4.2':
     resolution: {integrity: sha512-iUKgm52T8HOE/makSxjqoWhe95ZJA1/G1sYsGev2JDKUSS14KAgg1LHb+Ba+IPow0xflbnSkOsZcO08C7w1gYw==}
 
+  '@larksuiteoapi/node-sdk@1.77.0':
+    resolution: {integrity: sha512-ms59x9idWwH86jnxKPspxvo9g5dZev9Ixx0G/uPxNSfPYkhBA76tLljS90NXcqV7tU8RHgdcMS87+z+D03yWTg==}
+
   '@lexical/a11y@0.48.0':
     resolution: {integrity: sha512-18W4ehyipkUim4YVoDZitoH63Om3j6iCN4c84zdqE9RgkWf/PE4rvI/8BHTm6Ni7NkVE14nimXgkpaP5ok15zA==}
     peerDependencies:
@@ -3611,6 +3617,72 @@ packages:
   '@openclaw/fs-safe@0.27.2':
     resolution: {integrity: sha512-OvehJrbjd8TpUsyaL7BCu25KcqLCccBtEkLk47YvlXyH87k6NrkmY1VJiC6/thJS2e914AWu266JeOQBbsMebw==}
     engines: {node: '>=22'}
+
+  '@opencode/cli-darwin-arm64@2.4.4':
+    resolution: {integrity: sha512-byY+VGC4mANHudXNcEqlqh9AIXoZahlf+FcfAIPF59JLSw+rwjn1U8tTIzusQg0FgnZ5C2qRnLeMvqkSMgpGpw==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@opencode/cli-darwin-x64-baseline@2.4.4':
+    resolution: {integrity: sha512-56tsKK9qH8P/q/LqpbzrJ+3eh2So748d5Ir+LfCcqqGvsoRVUMSnly0hn1stDZviVxNPtaI+UKYMt4mSH8f8og==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@opencode/cli-darwin-x64@2.4.4':
+    resolution: {integrity: sha512-5IDzfo90/5q5I5hNK7imwEpblVyigdS1y0rk2FHemlgKfNxWnB8wAEQa5RwNCVmxsFFftVUUeozSpPD/iaXwhg==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@opencode/cli-linux-arm64-musl@2.4.4':
+    resolution: {integrity: sha512-YKsu61WmGGOrAxT1qV2dpbZ69elQTTI7AK1s+lepWNt2h0VpJdY/4hsJvaEDtpmOVw/YdOF8nyGf5Aes7rYITg==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@opencode/cli-linux-arm64@2.4.4':
+    resolution: {integrity: sha512-gPmiO1m5jQS7efiF8x+3PfwueW6HCS94uC1cN5VLgTjH8GsQG3C5SbVdVZFFoZ704sV8Xjhj8xT3NdHeNDiPLQ==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@opencode/cli-linux-x64-baseline-musl@2.4.4':
+    resolution: {integrity: sha512-APJHyL4wiS27sOwDY/kF6NVVhygCyUmhMEuqExAnRAOUBOJDyEFPfhVizSNL3k3I35r+yYwGFOmcDvrGbZVppg==}
+    cpu: [x64]
+    os: [linux]
+
+  '@opencode/cli-linux-x64-baseline@2.4.4':
+    resolution: {integrity: sha512-EdeFjxgx6zEzMdFj2Q30Xo/EpDz8C39KYltiCQahbnuo/JiUWl7ykmVHeqVtHBB4/u+W4fAvCQXYj6CBNUJcxg==}
+    cpu: [x64]
+    os: [linux]
+
+  '@opencode/cli-linux-x64-musl@2.4.4':
+    resolution: {integrity: sha512-ACECo0gJtia1HktynBnXJKAsoHGKBxKyDV0bkmcL7kg2uVPqjB0OPedNjv81fYS5oIh1JHdgBwbvGMUsJkW17A==}
+    cpu: [x64]
+    os: [linux]
+
+  '@opencode/cli-linux-x64@2.4.4':
+    resolution: {integrity: sha512-INPN459nna3+9qIsYpbUHL/lNRNFJG8xO6F80FGoVThDp/zsuLTdMpFRvzTvAp0qjA0q4Ob5b/ZJFopyEViYRQ==}
+    cpu: [x64]
+    os: [linux]
+
+  '@opencode/cli-windows-arm64@2.4.4':
+    resolution: {integrity: sha512-XniEeXNB1drRAKfUVhbt3Tv8KueGjKMyvSdfM8JAzfWaR6pmxXLFGONvF7WwPSZMVzcV2t6LYrsUwKchiV69wA==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@opencode/cli-windows-x64-baseline@2.4.4':
+    resolution: {integrity: sha512-VkvurP0kQtNWtPg1vburQC7wxwtRMsEGpzLNqrPjEiFGBFnnQU9je+V0uX1iplP7+FlP8YqtbcxHMro+AXzkfQ==}
+    cpu: [x64]
+    os: [win32]
+
+  '@opencode/cli-windows-x64@2.4.4':
+    resolution: {integrity: sha512-8Hvn4pQEMA3eomp4q9yh6JARa2erqI0ViOWVSUWSvIZfG/4+8tujsbpsG/dcmMfzX7FzoX940xQMHTzR7sjkjg==}
+    cpu: [x64]
+    os: [win32]
+
+  '@opencode/cli@2.4.4':
+    resolution: {integrity: sha512-WMm4Id5cAbFmdw6KWl1Gts6YQ8ZPCXbjNKDHiKYoNB3k6xtDlR3J8k2Efh8U4EFU4mMMqrjt7U8utzJBEDLSTw==}
+    cpu: [arm64, x64]
+    os: [darwin, linux, win32]
+    hasBin: true
 
   '@openrouter/ai-sdk-provider@3.1.0':
     resolution: {integrity: sha512-BQy1TA9fKrh47s9ivsO6FY5QimN7GUF0i8Qon3pkxQclEgShso0dClpcWn8OIyPLEZZPFaFKgI8TW4S/O0p0Dw==}
@@ -7793,6 +7865,9 @@ packages:
   lodash.clonedeep@4.5.0:
     resolution: {integrity: sha512-H5ZhCF25riFd9uB5UCkVKo61m3S/xZk1x4wA6yp/L3RFP6Z/eHH1ymQcGLo7J3GMPfm0V/7m1tryHuGVxpqEBQ==}
 
+  lodash.identity@3.0.0:
+    resolution: {integrity: sha512-AupTIzdLQxJS5wIYUQlgGyk2XRTfGXA+MCghDHqZk0pzUNYvd3EESS6dkChNauNYVIutcb0dfHw1ri9Q1yPV8Q==}
+
   lodash.includes@4.3.0:
     resolution: {integrity: sha512-W3Bx6mdkRTGtlJISOvVD/lbqjTlPPUDTMnlXZFnVwi9NKJ6tiAk6LVdlhZMm17VZisqhKcgzpO5Wz91PCt5b0w==}
 
@@ -7811,8 +7886,14 @@ packages:
   lodash.isstring@4.0.1:
     resolution: {integrity: sha512-0wJxfxH1wgO3GrbuP+dTTk7op+6L41QCXbGINEmD+ny/G/eCqGzxyCsh7159S+mgDDcoarnBw6PC1PS5+wUGgw==}
 
+  lodash.merge@4.6.2:
+    resolution: {integrity: sha512-0KpjqXRVvrYyCsX1swR/XTK0va6VQkQM6MNo7PqW77ByjAhoARA8EfrP1N4+KlKj8YS0ZUCtRT/YUuhyYDujIQ==}
+
   lodash.once@4.1.1:
     resolution: {integrity: sha512-Sb487aTOCr9drQVL8pIxOzVhafOjZN9UU54hiN8PU3uAiSV7lx1yYNpbNmex2PK6dSJoNTSJUUswT651yww3Mg==}
+
+  lodash.pickby@4.6.0:
+    resolution: {integrity: sha512-AZV+GsS/6ckvPOVQPXSiFFacKvKB4kOQu6ynt9wz0F3LO4R9Ij4K1ddYsIytDpSgLz88JHd9P+oaLeej5/Sl7Q==}
 
   lodash.snakecase@4.1.1:
     resolution: {integrity: sha512-QZ1d4xoBHYUeuouhEq3lk3Uq7ldgyFXGBhg04+oRLnIz8o9T65Eh+8YdroUwn846zchkA9yDsDl5CVVaV2nqYw==}
@@ -11448,6 +11529,21 @@ snapshots:
 
   '@js-sdsl/ordered-map@4.4.2': {}
 
+  '@larksuiteoapi/node-sdk@1.77.0':
+    dependencies:
+      axios: 1.20.0
+      lodash.identity: 3.0.0
+      lodash.merge: 4.6.2
+      lodash.pickby: 4.6.0
+      protobufjs: 7.6.6
+      qs: 6.16.0
+      ws: 8.22.0
+    transitivePeerDependencies:
+      - bufferutil
+      - debug
+      - supports-color
+      - utf-8-validate
+
   '@lexical/a11y@0.48.0(typescript@7.0.2)':
     dependencies:
       '@lexical/extension': 0.48.0(typescript@7.0.2)
@@ -12136,6 +12232,57 @@ snapshots:
       '@openclaw/fs-safe-win32-arm64-msvc': 0.27.2
       '@openclaw/fs-safe-win32-x64-msvc': 0.27.2
       jszip: 3.10.2
+
+  '@opencode/cli-darwin-arm64@2.4.4':
+    optional: true
+
+  '@opencode/cli-darwin-x64-baseline@2.4.4':
+    optional: true
+
+  '@opencode/cli-darwin-x64@2.4.4':
+    optional: true
+
+  '@opencode/cli-linux-arm64-musl@2.4.4':
+    optional: true
+
+  '@opencode/cli-linux-arm64@2.4.4':
+    optional: true
+
+  '@opencode/cli-linux-x64-baseline-musl@2.4.4':
+    optional: true
+
+  '@opencode/cli-linux-x64-baseline@2.4.4':
+    optional: true
+
+  '@opencode/cli-linux-x64-musl@2.4.4':
+    optional: true
+
+  '@opencode/cli-linux-x64@2.4.4':
+    optional: true
+
+  '@opencode/cli-windows-arm64@2.4.4':
+    optional: true
+
+  '@opencode/cli-windows-x64-baseline@2.4.4':
+    optional: true
+
+  '@opencode/cli-windows-x64@2.4.4':
+    optional: true
+
+  '@opencode/cli@2.4.4':
+    optionalDependencies:
+      '@opencode/cli-darwin-arm64': 2.4.4
+      '@opencode/cli-darwin-x64': 2.4.4
+      '@opencode/cli-darwin-x64-baseline': 2.4.4
+      '@opencode/cli-linux-arm64': 2.4.4
+      '@opencode/cli-linux-arm64-musl': 2.4.4
+      '@opencode/cli-linux-x64': 2.4.4
+      '@opencode/cli-linux-x64-baseline': 2.4.4
+      '@opencode/cli-linux-x64-baseline-musl': 2.4.4
+      '@opencode/cli-linux-x64-musl': 2.4.4
+      '@opencode/cli-windows-arm64': 2.4.4
+      '@opencode/cli-windows-x64': 2.4.4
+      '@opencode/cli-windows-x64-baseline': 2.4.4
 
   '@openrouter/ai-sdk-provider@3.1.0(ai@7.0.130(zod@4.6.7))(zod@4.6.7)':
     dependencies:
@@ -16102,6 +16249,8 @@ snapshots:
 
   lodash.clonedeep@4.5.0: {}
 
+  lodash.identity@3.0.0: {}
+
   lodash.includes@4.3.0: {}
 
   lodash.isboolean@3.0.3: {}
@@ -16114,7 +16263,11 @@ snapshots:
 
   lodash.isstring@4.0.1: {}
 
+  lodash.merge@4.6.2: {}
+
   lodash.once@4.1.1: {}
+
+  lodash.pickby@4.6.0: {}
 
   lodash.snakecase@4.1.1: {}
 

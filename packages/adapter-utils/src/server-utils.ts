@@ -799,7 +799,7 @@ type PaperclipWakeRecovery = {
 };
 
 export type PaperclipExternalChatProvider =
-  "slack" | "github" | "discord" | "microsoft-teams" | "telegram" | "imessage-photon" | "speko";
+  "slack" | "github" | "discord" | "microsoft-teams" | "telegram" | "imessage-photon" | "speko" | "feishu";
 
 type PaperclipWakePayload = {
   githubReviewConfigurations: Array<{ key: string; instructions: string }>;
@@ -3711,12 +3711,16 @@ async function resolveCommandPath(
     process.platform === "win32" && path.extname(command).length > 0;
 
   for (const dir of dirs) {
+    // Relative PATH entries resolve against the spawn cwd (POSIX semantics),
+    // not the server process cwd — a run spawning in an isolated workspace
+    // must not pick up the server tree's own ./node_modules/.bin shim.
+    const dirPath = path.isAbsolute(dir) ? dir : path.resolve(cwd, dir);
     const candidates =
       process.platform === "win32"
         ? hasExtension
-          ? [path.join(dir, command)]
-          : exts.map((ext) => path.join(dir, `${command}${ext}`))
-        : [path.join(dir, command)];
+          ? [path.join(dirPath, command)]
+          : exts.map((ext) => path.join(dirPath, `${command}${ext}`))
+        : [path.join(dirPath, command)];
     for (const candidate of candidates) {
       if (await pathExists(candidate)) return candidate;
     }
