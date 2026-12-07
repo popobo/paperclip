@@ -438,6 +438,9 @@ export function createProviderEffects(db: Db, options: ProviderEffectsOptions) {
     if (provider === "discord") {
       return /^discord:[^:]+:([^:]+)/.exec(threadId)?.[1] ?? null;
     }
+    if (provider === "feishu") {
+      return /^feishu:([^:]+)/.exec(threadId)?.[1] ?? null;
+    }
     const conversationId = teamsConversationId(threadId);
     return conversationId ? baseTeamsConversationId(conversationId) : null;
   }

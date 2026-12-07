@@ -90,6 +90,7 @@ const providerNames: Record<ChatProvider, string> = {
   "microsoft-teams": "Microsoft Teams",
   telegram: "Telegram",
   "imessage-photon": "iMessage Photon",
+  feishu: "Feishu",
 };
 
 const providerLifecycleGuidance: Record<
@@ -134,6 +135,12 @@ const providerLifecycleGuidance: Record<
       "Reconnect verifies this same BotFather bot and automatically refreshes its Paperclip webhook and command menu.",
     remove:
       "Paperclip archives the endpoint and queues durable removal of its Telegram webhook and command menu. After Telegram confirms that cleanup, Paperclip retires the saved token. The BotFather bot and its chat memberships remain until you remove them in Telegram.",
+  },
+  feishu: {
+    reconnect:
+      "Reconnect verifies this same Feishu custom app and restarts its WebSocket long connection. It does not change the app or its chat memberships.",
+    remove:
+      "Paperclip archives the endpoint, stops the WebSocket long connection, and retires the saved Feishu app credentials. The Feishu custom app and its chat memberships remain until you remove them in Feishu.",
   },
 };
 

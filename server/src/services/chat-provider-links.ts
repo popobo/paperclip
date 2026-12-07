@@ -189,5 +189,7 @@ export function chatProviderConversationUrl(
   }
   if (input.provider === "microsoft-teams") return teamsConversationLink(input);
   if (input.provider === "telegram") return telegramConversationLink(input);
+  // Feishu has no stable web deep link for arbitrary tenant chats without a
+  // verified app link scope; omit the URL rather than guess one.
   return null;
 }

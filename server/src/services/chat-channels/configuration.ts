@@ -571,7 +571,7 @@ export function createChatConfiguration(db: Db, options: ChatConfigurationOption
     ) {
       throw unprocessable("Unsupported chat endpoint setup action");
     }
-    if (!getWebhookPublicBaseUrl() && endpoint.provider !== "discord" && endpoint.provider !== "imessage-photon" && !(endpoint.provider === "github" && endpoint.setup.github?.cloudRegistrationId)) {
+    if (!getWebhookPublicBaseUrl() && endpoint.provider !== "discord" && endpoint.provider !== "imessage-photon" && endpoint.provider !== "feishu" && !(endpoint.provider === "github" && endpoint.setup.github?.cloudRegistrationId)) {
       throw unprocessable(
         `A public HTTPS Paperclip URL is required before connecting ${PROVIDER_LABELS[endpoint.provider]}`,
       );
@@ -970,6 +970,18 @@ export function createChatConfiguration(db: Db, options: ChatConfigurationOption
         credentials: {
           botToken: credentials.botToken,
           secretToken: credentials.webhookSecret,
+        },
+      };
+    if (endpoint.provider === "feishu")
+      return {
+        provider: "feishu",
+        userName,
+        credentials: {
+          appId: credentials.appId,
+          appSecret: credentials.appSecret,
+          // Verified at configure time and refreshed by the runtime client;
+          // kept here so group mention detection can start immediately.
+          botOpenId: endpoint.botExternalId ?? undefined,
         },
       };
     if (endpoint.provider === "discord")

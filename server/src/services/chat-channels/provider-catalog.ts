@@ -12,6 +12,7 @@ const PROVIDER_LABELS: Record<ChatProvider, string> = {
   discord: "Discord",
   "microsoft-teams": "Microsoft Teams",
   telegram: "Telegram",
+  feishu: "Feishu",
 };
 
 const CAPABILITIES: Record<ChatProvider, ChatAdapterCapabilities> = {
@@ -99,6 +100,27 @@ const CAPABILITIES: Record<ChatProvider, ChatAdapterCapabilities> = {
     files: true,
     cards: true,
     actions: true,
+    modals: false,
+    slashCommands: false,
+    ephemeralMessages: false,
+    proactiveDirectMessages: false,
+  },
+  feishu: {
+    threads: false,
+    directMessages: true,
+    // Inbound messages arrive over the Open Platform WebSocket long
+    // connection; agent output publishes as a single reply (v1).
+    nativeStreaming: false,
+    messageEdits: false,
+    messageDeletes: false,
+    reactions: false,
+    files: false,
+    // Rich presentation still happens: plain publications render through a
+    // Feishu markdown card. Declaring cards false keeps interactive
+    // SafeExternalChatCard actions on the text path — Feishu card buttons
+    // would need the card.action.trigger callback surface (v2).
+    cards: false,
+    actions: false,
     modals: false,
     slashCommands: false,
     ephemeralMessages: false,

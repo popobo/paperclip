@@ -6,6 +6,7 @@ import type { VerifiedProviderIdentity } from "./runtime-types.js";
 import { verifySlackCredentials } from "./slack/credentials.js";
 import { verifyDiscordCredentials } from "./discord/credentials.js";
 import { verifyTelegramCredentials } from "./telegram/credentials.js";
+import { verifyFeishuCredentials } from "./feishu/credentials.js";
 import { verifyGitHubCredentials } from "./github/credentials.js";
 import { verifySpekoCredentials } from "./speko/credentials.js";
 import { verifyTeamsCredentials } from "./microsoft-teams/credentials.js";
@@ -128,6 +129,7 @@ export function createChatCredentials(db: Db, options: ChatCredentialsOptions) {
     if (provider === "telegram") return verifyTelegramCredentials(credentials, fetchImpl, PROVIDER_CREDENTIAL_CHECK_TIMEOUT_MS);
     if (provider === "github") return verifyGitHubCredentials(credentials, fetchImpl, PROVIDER_CREDENTIAL_CHECK_TIMEOUT_MS);
     if (provider === "speko") return verifySpekoCredentials(credentials, fetchImpl);
+    if (provider === "feishu") return verifyFeishuCredentials(credentials, fetchImpl, PROVIDER_CREDENTIAL_CHECK_TIMEOUT_MS);
     return verifyTeamsCredentials(credentials, fetchImpl, PROVIDER_CREDENTIAL_CHECK_TIMEOUT_MS);
   }
 

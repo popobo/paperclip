@@ -35,6 +35,8 @@ function providerResourceType(
   if (isDirectMessage) return "direct_message";
   if (provider === "github") return "repository";
   if (provider === "imessage-photon") return "group_chat";
+  // Feishu non-DM destinations are tenant group chats, not channels.
+  if (provider === "feishu") return "group_chat";
   if (provider === "discord") return "channel";
   if (provider === "microsoft-teams")
     return surfaceKind === "linear_group" ? "group_chat" : "channel";
@@ -87,6 +89,7 @@ function canonicalProviderResourceId(
   }
   if (provider === "telegram")
     return thread.channelId.replace(/^telegram:/, "");
+  if (provider === "feishu") return thread.channelId.replace(/^feishu:/, "");
   return thread.channelId;
 }
 
@@ -120,6 +123,9 @@ function chatSurfaceKind(
   if (provider === "slack" && slackThreadRootMessageId(thread.id)) return "native_thread";
   if (thread.isDM) return "direct_message";
   if (provider === "imessage-photon") return "linear_group";
+  // Feishu v1 has no native threads; the whole group advances through
+  // Paperclip task generations like a Telegram group without topics.
+  if (provider === "feishu") return "linear_group";
   if (provider === "telegram") {
     return /^telegram:[^:]+:[^:]+$/.test(thread.id)
       ? "native_thread"

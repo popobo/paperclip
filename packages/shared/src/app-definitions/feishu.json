@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "slug": "feishu",
+  "name": "Feishu",
+  "description": "Let people start and continue Paperclip work with an agent from Feishu.",
+  "categories": [
+    "communication"
+  ],
+  "featured": false,
+  "branding": {
+    "logoUrl": "/brands/apps/feishu.svg"
+  },
+  "urlPatterns": [
+    "https://open.feishu.cn/*",
+    "https://*.feishu.cn/*"
+  ],
+  "methods": [
+    {
+      "key": "chat-agent",
+      "label": "Chat with an agent",
+      "purpose": "channel",
+      "provider": "feishu",
+      "transport": "chat_sdk",
+      "auth": "api_key",
+      "ownershipModes": [
+        "customer"
+      ],
+      "whenToUse": "Let people in Feishu start and continue work with one Paperclip agent.",
+      "credentialFields": [
+        {
+          "key": "appId",
+          "label": "App ID",
+          "type": "text",
+          "required": true,
+          "placeholder": "cli_a53xxxxxxxxxxxxx",
+          "secret": false
+        },
+        {
+          "key": "appSecret",
+          "label": "App Secret",
+          "type": "password",
+          "required": true,
+          "placeholder": "Paste the app-secret value",
+          "secret": true
+        }
+      ],
+      "guidanceMd": "Create one Feishu custom app (企业自建应用) on the Open Platform, enable the bot capability, subscribe to the im.message.receive_v1 event in WebSocket long-connection mode, and grant the im:message.p2p_msg:readonly, im:message.group_at_msg:readonly, and im:message:send_as_bot scopes. Paperclip connects over the long connection, so no public webhook URL is required.",
+      "consoleLinks": {
+        "register": "https://open.feishu.cn/app",
+        "docs": "https://open.feishu.cn/document/server-docs/im-v1/message/create"
+      },
+      "riskTier": "S3",
+      "requiredResourceFilters": [
+        "chat",
+        "group"
+      ]
+    }
+  ]
+}

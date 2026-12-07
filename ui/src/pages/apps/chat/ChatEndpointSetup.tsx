@@ -68,6 +68,7 @@ const providerNames: Record<ChatProvider, string> = {
   "microsoft-teams": "Microsoft Teams",
   telegram: "Telegram",
   "imessage-photon": "iMessage Photon",
+  feishu: "Feishu",
 };
 
 const knownProviders = new Set(Object.keys(providerNames));
@@ -1092,6 +1093,64 @@ function ProviderConnectStep({
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" />}
           {repairing ? "Reconnect bot" : "Connect bot"}
+        </Button>
+      </div>
+    );
+  if (provider === "feishu")
+    return (
+      <div className="space-y-5">
+        <div>
+          <h1 className="text-xl font-bold">Connect {agentName} to Feishu</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {repairing
+              ? "Reconnect verifies this same Feishu custom app and restarts its WebSocket long connection. It does not change the app or its chat memberships. Leave fields blank to reuse saved credentials."
+              : "Create one Feishu custom app (企业自建应用) for this Paperclip agent."}
+          </p>
+        </div>
+        <ol className="list-decimal space-y-2 pl-5 text-sm">
+          <li>
+            On the Feishu Open Platform, create a custom app (企业自建应用) and
+            copy its App ID and App Secret from Credentials.
+          </li>
+          <li>
+            Under App Capability, enable the bot capability (机器人).
+          </li>
+          <li>
+            Under Events, choose <strong>长连接 (WebSocket long connection)</strong>{" "}
+            as the receive mode, then subscribe to{" "}
+            <code>im.message.receive_v1</code>.
+          </li>
+          <li>
+            Under Permissions, grant <code>im:message.p2p_msg:readonly</code>,{" "}
+            <code>im:message.group_at_msg:readonly</code>, and{" "}
+            <code>im:message:send_as_bot</code>, then publish a version of the
+            app.
+          </li>
+        </ol>
+        <p className="rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+          Paperclip connects over Feishu&apos;s WebSocket long connection, so no
+          public webhook URL is required. In a group chat, start or continue
+          work by mentioning the bot; in a direct message, any message works.
+        </p>
+        <Button
+          variant="outline"
+          onClick={() => openProviderSetup("https://open.feishu.cn/app")}
+        >
+          Open Feishu Open Platform <ExternalLink />
+        </Button>
+        {field("appId", "App ID", "text")}
+        {field("appSecret", "App Secret")}
+        <Button
+          disabled={
+            (!repairing && (!credentials.appId || !credentials.appSecret)) ||
+            pending
+          }
+          onClick={() =>
+            onAction(repairing ? "reconnect" : "configure", credentials)
+          }
+        >
+          {pending && <Loader2 className="h-4 w-4 animate-spin" />}
+          {repairing ? "Reconnect Feishu app" : "Connect Feishu app"}
         </Button>
       </div>
     );

@@ -69,6 +69,7 @@ const chatProviderName = (provider) =>
     slack: "Slack",
     telegram: "Telegram",
     "imessage-photon": "iMessage Photon",
+    feishu: "Feishu",
   })[provider];
 const channelMethod = (
   provider,
@@ -480,6 +481,31 @@ const apps = [
       {
         register: "https://t.me/BotFather",
         docs: "https://core.telegram.org/bots/tutorial",
+      },
+    ),
+  ],
+  [
+    "feishu",
+    "Feishu",
+    "Let people start and continue Paperclip work with an agent from Feishu.",
+    "communication",
+    "feishu.cn",
+    ["https://open.feishu.cn/*", "https://*.feishu.cn/*"],
+    channelMethod(
+      "feishu",
+      [
+        {
+          ...field("appId", "App ID", "cli_a53xxxxxxxxxxxxx"),
+          type: "text",
+          secret: false,
+        },
+        field("appSecret", "App Secret", "Paste the app-secret value"),
+      ],
+      ["chat", "group"],
+      "Create one Feishu custom app (企业自建应用) on the Open Platform, enable the bot capability, subscribe to the im.message.receive_v1 event in WebSocket long-connection mode, and grant the im:message.p2p_msg:readonly, im:message.group_at_msg:readonly, and im:message:send_as_bot scopes. Paperclip connects over the long connection, so no public webhook URL is required.",
+      {
+        register: "https://open.feishu.cn/app",
+        docs: "https://open.feishu.cn/document/server-docs/im-v1/message/create",
       },
     ),
   ],

@@ -510,5 +510,9 @@ export function parseChatProviderLifecycle(
       return parseTeamsLifecycle(input);
     case "telegram":
       return parseTelegramLifecycle(input);
+    case "feishu":
+      // The WebSocket long connection delivers message events only; Feishu
+      // app lifecycle changes surface through credential re-verification.
+      return [];
   }
 }

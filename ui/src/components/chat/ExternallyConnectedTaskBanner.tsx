@@ -52,6 +52,7 @@ const providerNames: Record<ChatProvider, string> = {
   telegram: "Telegram",
   agentmail: "AgentMail",
   "imessage-photon": "iMessage Photon",
+  feishu: "Feishu",
 };
 
 type PublicationFeedback = {

@@ -495,6 +495,12 @@
       "localAsset": "/brands/apps/telegram.svg"
     },
     {
+      "slug": "feishu",
+      "provider": "Feishu",
+      "catalogVisible": true,
+      "localAsset": "/brands/apps/feishu.svg"
+    },
+    {
       "slug": "ticket-tailor",
       "provider": "Ticket Tailor",
       "catalogVisible": false,

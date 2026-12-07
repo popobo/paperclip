@@ -2,6 +2,7 @@ import { slackMessageMeetsMentionRequirement } from "../slack/messages.js";
 import { createTeamsDestinationAdmission } from "../microsoft-teams/destination-admission.js";
 import { createTelegramDestinationAdmission } from "../telegram/destination-admission.js";
 import { createPhotonDestinationAdmission } from "../imessage-photon/destination-admission.js";
+import { createFeishuDestinationAdmission } from "../feishu/destination-admission.js";
 
 import { deliveryContentWasRedacted } from "./delivery-ledger.js";
 
@@ -72,6 +73,7 @@ export function createInboundAdmission(db: Db, options: InboundAdmissionOptions)
   const { admitTeamsDestination } = createTeamsDestinationAdmission({ ensureResource });
   const { admitTelegramDestination } = createTelegramDestinationAdmission({ ensureResource });
   const { admitPhotonDestination } = createPhotonDestinationAdmission({ ensureResource });
+  const { admitFeishuDestination } = createFeishuDestinationAdmission({ ensureResource });
   async function admitInboundMessage(input: InboundAdmissionInput, discordGatewayAdmissionState: GatewayAdmissionState) {
     const { endpoint, thread, message, trigger, runtimeContext, admittedDeliveryId, deferDrainUntilFollowup, scheduledAt, envelope } = input;
     const { providerEventId, addressed, eventKind, normalized, redactedDestinationNormalized, githubAutomatic, githubIssue } = envelope;
@@ -166,6 +168,13 @@ export function createInboundAdmission(db: Db, options: InboundAdmissionOptions)
       ) {
         destinationAccepting = await admitPhotonDestination({ endpoint, currentEndpoint, thread }, tx);
       }
+      if (
+        endpointAccepting &&
+        endpoint.provider === "feishu" &&
+        !thread.isDM
+      ) {
+        destinationAccepting = await admitFeishuDestination({ endpoint, currentEndpoint, thread, addressed }, tx);
+      }
       const mentionRequired =
         endpoint.provider === "slack" &&
         !slackMessageMeetsMentionRequirement(currentEndpoint, thread, trigger, message);
@@ -192,7 +201,8 @@ export function createInboundAdmission(db: Db, options: InboundAdmissionOptions)
         (!thread.isDM &&
           (endpoint.provider === "microsoft-teams" ||
             endpoint.provider === "telegram" ||
-            endpoint.provider === "imessage-photon") &&
+            endpoint.provider === "imessage-photon" ||
+            endpoint.provider === "feishu") &&
           (!accepting || provisionalTeamsSetupReply));
       const ignoredAt = accepting ? null : new Date();
       const inactiveReason = !endpointAccepting

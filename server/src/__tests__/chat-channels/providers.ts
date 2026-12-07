@@ -734,6 +734,44 @@ export function chatSdkProvider(provider: ChatProvider): ChatSdkProvider {
   return provider;
 }
 
+export function fakeFeishuFetch(appId = `cli_${randomUUID().replaceAll("-", "").slice(0, 16)}`) {
+  // The bot identity is derived from the app id so separate fixtures never
+  // collide on Paperclip's unique native-bot-identity constraint.
+  const botOpenId = `ou_${appId.replaceAll("cli_", "").replaceAll("-", "")}`;
+  return async (input: string | URL | Request) => {
+    const url = String(input);
+    if (url.endsWith("/open-apis/auth/v3/tenant_access_token/internal")) {
+      return new Response(
+        JSON.stringify({
+          code: 0,
+          tenant_access_token: "t-feishu-test",
+          expire: 7200,
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
+    if (url.endsWith("/open-apis/bot/v3/info")) {
+      return new Response(
+        JSON.stringify({
+          code: 0,
+          bot: { activate_status: 2, open_id: botOpenId, app_name: "Paperclip Test" },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
+    if (url.includes("/open-apis/im/v1/messages")) {
+      return new Response(
+        JSON.stringify({
+          code: 0,
+          data: { message_id: `om_${randomUUID().replaceAll("-", "").slice(0, 16)}` },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
+    throw new Error(`Unexpected feishu provider request: ${url} (app ${appId})`);
+  };
+}
+
 export function makeThread(input: {
   channelId: string;
   id: string;

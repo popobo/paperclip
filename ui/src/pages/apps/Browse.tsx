@@ -870,6 +870,7 @@ export function Browse({ renderAccountDetails = (connection) => connection.conne
           telegram: "Telegram",
           "imessage-photon": "iMessage Photon",
   agentmail: "AgentMail",
+          feishu: "Feishu",
         } as const;
         target = {
           key: `chat:${endpoint.provider}`,

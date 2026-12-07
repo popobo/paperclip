@@ -20,7 +20,7 @@ import {
  * because those checks require real accounts and publicly reachable ingress.
  */
 
-export type Provider = "slack" | "github" | "discord" | "microsoft-teams" | "telegram" | "imessage-photon";
+export type Provider = "slack" | "github" | "discord" | "microsoft-teams" | "telegram" | "imessage-photon" | "feishu";
 
 export const GITHUB_PRIVATE_KEY_FIXTURE =
   "-----BEGIN PRIVATE KEY-----\nlocal-e2e-key\n-----END PRIVATE KEY-----\n";
@@ -122,6 +122,21 @@ export const PROVIDERS: ProviderCase[] = [
     setupButton: "Connect bot",
     chatAndTool: false,
   },
+  {
+    provider: "feishu",
+    slug: "feishu",
+    name: "Feishu",
+    accountLabel: "cli_feishu_e2e_app",
+    botLabel: "Maya",
+    botUsername: "maya-paperclip",
+    resourceLabel: "Maya test group",
+    secondaryResourceLabel: "Maya second group",
+    resourceType: "group_chat",
+    externalUrl: "https://open.feishu.cn/app",
+    setupHeading: /Connect Maya to Feishu/i,
+    setupButton: "Connect Feishu app",
+    chatAndTool: false,
+  },
 ];
 
 export const PROVIDER_LIFECYCLE_COPY: Record<
@@ -154,6 +169,12 @@ export const PROVIDER_LIFECYCLE_COPY: Record<
       "Reconnect verifies this same BotFather bot and automatically refreshes its Paperclip webhook and command menu.",
     remove:
       "queues durable removal of its Telegram webhook and command menu. After Telegram confirms that cleanup, Paperclip retires the saved token",
+  },
+  feishu: {
+    reconnect:
+      "Reconnect verifies this same Feishu custom app and restarts its WebSocket long connection. It does not change the app or its chat memberships.",
+    remove:
+      "clears the saved Feishu app credentials and retires the long connection",
   },
 };
 
@@ -257,21 +278,22 @@ export function endpointFixture(provider: ProviderCase, seed: Seed) {
     allowUnlinkedPeople: false,
     replyMode: "subscribed",
     capabilities: {
-      threads: provider.provider !== "telegram",
+      threads:
+        provider.provider !== "telegram" && provider.provider !== "feishu",
       directMessages: provider.provider !== "github",
       nativeStreaming:
         provider.provider === "slack" || provider.provider === "telegram",
-      messageEdits: true,
+      messageEdits: provider.provider !== "feishu",
       messageDeletes:
         provider.provider === "slack" ||
         provider.provider === "github" ||
         provider.provider === "discord",
-      reactions: true,
-      files: true,
+      reactions: provider.provider !== "feishu",
+      files: provider.provider !== "feishu",
       cards:
         provider.provider === "slack" ||
         provider.provider === "microsoft-teams",
-      actions: true,
+      actions: provider.provider !== "feishu",
       modals: false,
       slashCommands:
         provider.provider !== "github" && provider.provider !== "discord",
@@ -292,7 +314,9 @@ export function endpointFixture(provider: ProviderCase, seed: Seed) {
       authorizationUrl:
         provider.provider === "telegram"
           ? "https://t.me/BotFather"
-          : provider.provider === "microsoft-teams"
+          : provider.provider === "feishu"
+            ? "https://open.feishu.cn/app"
+            : provider.provider === "microsoft-teams"
             ? "https://dev.teams.microsoft.com/apps"
             : provider.provider === "github"
               ? "https://github.com/settings/apps"
@@ -1018,6 +1042,11 @@ export async function fillProviderSetup(page: Page, provider: ProviderCase) {
     await page.getByLabel("Application ID").fill("1457808928258658549");
     await page.getByLabel("Server ID").fill("1457808928258658549");
     await page.getByLabel("Bot token").fill("discord-e2e-redacted");
+  } else if (provider.provider === "feishu") {
+    await expect(page.getByLabel("App ID")).toHaveAttribute("type", "text");
+    await page.getByLabel("App ID").fill("cli_feishu_e2e_app");
+    await expect(page.getByLabel("App Secret")).toHaveAttribute("type", "password");
+    await page.getByLabel("App Secret").fill("feishu-e2e-redacted");
   } else {
     await page.getByLabel("Bot token").fill("123456:e2e-redacted");
   }
@@ -1030,6 +1059,7 @@ export function expectedCredentialKeys(provider: Provider): string[] {
   if (provider === "microsoft-teams")
     return ["clientId", "clientSecret", "tenantId"];
   if (provider === "discord") return ["applicationId", "botToken", "guildId"];
+  if (provider === "feishu") return ["appId", "appSecret"];
   return ["botToken"];
 }
 

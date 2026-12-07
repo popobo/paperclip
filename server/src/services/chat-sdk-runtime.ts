@@ -3,6 +3,9 @@ import { PhotonChatAdapter, parsePhotonThreadId } from "./photon/adapter.js";
 import { PhotonLineAuthentication } from "./photon/cloud.js";
 import { PhotonState } from "./photon/state.js";
 import { PhotonReceiver } from "./photon/receiver.js";
+import { FeishuChatAdapter } from "./chat-channels/feishu/adapter.js";
+import { FeishuReceiver } from "./chat-channels/feishu/receiver.js";
+import type { FeishuRawMessage } from "./chat-channels/feishu/messages.js";
 import { photonAttachmentLocator, photonAttachmentLocatorSchema, downloadPhotonAttachment, type PhotonAttachmentLocator } from "./photon/attachments.js";
 import type { LiveEvent as PhotonEvent } from "@photon-ai/advanced-imessage";
 import {
@@ -137,8 +140,8 @@ const DISCORD_GATEWAY_HEALTHY_SESSION_MS = 60_000;
 
 /** Public Paperclip provider ids. The Teams SDK name remains an internal detail. */
 export type ChatSdkProvider =
-  "slack" | "github" | "discord" | "microsoft-teams" | "telegram" | "imessage-photon";
-type ChatSdkAdapterKey = "slack" | "github" | "discord" | "teams" | "telegram" | "imessage-photon";
+  "slack" | "github" | "discord" | "microsoft-teams" | "telegram" | "imessage-photon" | "feishu";
+type ChatSdkAdapterKey = "slack" | "github" | "discord" | "teams" | "telegram" | "imessage-photon" | "feishu";
 
 interface ProviderConfigBase {
   /** Agent-derived native bot display/mention name. */
@@ -212,13 +215,19 @@ export interface ResolvedPhotonChatConfig extends ProviderConfigBase {
   intakeAfter: number;
   credentials: { allocation?: "dedicated" | "shared"; projectId: string; projectSecret: string; lineId: string; phoneNumber: string };
 }
+
+export interface ResolvedFeishuChatConfig extends ProviderConfigBase {
+  provider: "feishu";
+  credentials: { appId: string; appSecret: string; botOpenId?: string };
+}
 export type ResolvedChatSdkProviderConfig =
   | ResolvedPhotonChatConfig
   | ResolvedSlackChatConfig
   | ResolvedGitHubChatConfig
   | ResolvedDiscordChatConfig
   | ResolvedMicrosoftTeamsChatConfig
-  | ResolvedTelegramChatConfig;
+  | ResolvedTelegramChatConfig
+  | ResolvedFeishuChatConfig;
 
 export type ChatSdkMessageTrigger =
   "direct_message" | "mention" | "subscribed_message" | "unaddressed_message";
@@ -473,6 +482,8 @@ export interface ChatSdkRuntimeCallbacks {
   onPhotonAssertOwned?(activeThreadId?: string): Promise<void>;
   onPhotonCheckpoint?(sequence: number): Promise<void>;
   onPhotonFailure?(error: unknown): Promise<void>;
+  onFeishuEvent?(event: FeishuRawMessage): Promise<void>;
+  onFeishuFailure?(event: { message: string; fatal: boolean }): Promise<void>;
   onMessage(event: ChatSdkMessageCallbackEvent): Promise<void> | void;
   onTelegramGenerationStopped?(
     event: ChatSdkCallbackEvent<TelegramGenerationStoppedProof>,
@@ -1360,6 +1371,7 @@ function createProviderAdapter(
   const resolvedLogger = adapterLogger(logger);
   switch (config.provider) {
     case "imessage-photon": throw new Error("Photon adapter requires scoped persistence");
+    case "feishu": throw new Error("Feishu adapter requires its durable receiver");
     case "slack": {
       const adapterConfig: SlackAdapterConfig = {
         ...config.credentials,
@@ -2056,6 +2068,7 @@ export class ChatSdkEndpointRuntime {
   private initialization: Promise<void> | null = null;
   private retired = false;
   private photonReceiver?: PhotonReceiver;
+  private feishuReceiver?: FeishuReceiver;
   private readonly runtimeOptions: CreateChatSdkEndpointRuntimeOptions;
   private shutdownTask: Promise<void> | null = null;
   private shutdownCompleted = false;
@@ -2115,7 +2128,9 @@ export class ChatSdkEndpointRuntime {
       ? new PhotonChatAdapter(options.providerConfig.userName,
           new PhotonLineAuthentication(options.providerConfig.credentials, options.providerConfig.credentials.projectSecret),
           new PhotonState({ companyId: options.companyId, endpointId: options.endpointId }, options.persistence))
-      : createProviderAdapter(
+      : options.providerConfig.provider === "feishu"
+        ? new FeishuChatAdapter(options.providerConfig.userName, options.providerConfig.credentials)
+        : createProviderAdapter(
       options.providerConfig,
       options.logger,
       options.callbacks,
@@ -2306,6 +2321,20 @@ export class ChatSdkEndpointRuntime {
         assertOwned: async () => { this.assertNotRetired(); await (this.adapter as PhotonChatAdapter).authentication.token(); await options.callbacks.onPhotonAssertOwned!(); },
         commitCheckpoint: options.callbacks.onPhotonCheckpoint, admit: options.callbacks.onPhotonEvent, failure: options.callbacks.onPhotonFailure });
       this.photonReceiver.start();
+    }
+    if (this.adapter instanceof FeishuChatAdapter && !this.feishuReceiver) {
+      const options = this.runtimeOptions;
+      const config = options.providerConfig as ResolvedFeishuChatConfig;
+      if (!options.callbacks.onFeishuEvent || !options.callbacks.onFeishuFailure) throw new Error("Feishu receiver requires durable admission callbacks");
+      this.feishuReceiver = new FeishuReceiver({
+        appId: config.credentials.appId,
+        appSecret: config.credentials.appSecret,
+        onMessage: options.callbacks.onFeishuEvent,
+        onFailure: (message, fatal) =>
+          options.callbacks.onFeishuFailure!({ message, fatal }),
+        logger: console,
+      });
+      this.feishuReceiver.start();
     }
     if (this.provider === "discord" && this.discordGatewayEnabled) {
       this.startDiscordGateway();
@@ -3153,6 +3182,7 @@ export class ChatSdkEndpointRuntime {
       await this.discordGatewayTask?.catch(() => undefined);
       this.discordGatewayAbort = null;
       await this.photonReceiver?.close();
+      await this.feishuReceiver?.stop();
       await this.chat.shutdown();
       this.shutdownCompleted = true;
     })();

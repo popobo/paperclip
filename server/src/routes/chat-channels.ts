@@ -816,7 +816,9 @@ export function chatWebhookRoutes(
       });
     }
     const provider = req.params.provider as ChatProvider;
-    if (!CHAT_PROVIDERS.includes(provider) || provider === "agentmail" || provider === "speko")
+    // agentmail and speko have their own ingress paths; feishu receives
+    // messages over the WebSocket long connection instead of webhooks.
+    if (!CHAT_PROVIDERS.includes(provider) || provider === "agentmail" || provider === "speko" || provider === "feishu")
       throw badRequest("Unsupported chat provider");
     const response = await service.handleWebhook(
       req.params.publicId as string,

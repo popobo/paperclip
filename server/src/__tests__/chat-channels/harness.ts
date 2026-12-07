@@ -26,7 +26,7 @@ import { issueService } from "../../services/issues.js";
 import type { StorageService } from "../../storage/types.js";
 import { resolveChatRunPresentationAuthorizationReason } from "../../services/chat-run-publications.js";
 import { startEmbeddedPostgresTestDatabase } from "../helpers/embedded-postgres.js";
-import { type TestDb, slackProtocolCapture, slackProtocolDatabaseUrl, externalTestDatabaseUrl, FakeChatSdkRuntime, uniqueDiscordApplicationId, fakeSlackFetch, fakeDiscordFetch, fakeTelegramFetch, chatSdkProvider, makeThread, makeMessage } from "./providers.js";
+import { type TestDb, slackProtocolCapture, slackProtocolDatabaseUrl, externalTestDatabaseUrl, FakeChatSdkRuntime, uniqueDiscordApplicationId, fakeSlackFetch, fakeDiscordFetch, fakeTelegramFetch, fakeFeishuFetch, chatSdkProvider, makeThread, makeMessage } from "./providers.js";
 
 export function createChatChannelHarness() {
   let db!: TestDb;
@@ -586,7 +586,7 @@ export function createChatChannelHarness() {
         userId,
       }),
       trigger:
-        endpoint.provider === "telegram"
+        endpoint.provider === "telegram" || endpoint.provider === "feishu"
           ? "direct_message"
           : "subscribed_message",
     });
@@ -792,6 +792,44 @@ export function createChatChannelHarness() {
     return { ...context, endpoint, callbacks };
   }
 
+  async function configuredFeishuEndpoint(
+    fixture: Awaited<ReturnType<typeof seedCompany>>,
+    overrides: Parameters<typeof createService>[2] = {},
+  ) {
+    const appId = `cli_${randomUUID().replaceAll("-", "").slice(0, 16)}`;
+    const context = createService(
+      new FakeChatSdkRuntime(),
+      fakeFeishuFetch(appId) as typeof globalThis.fetch,
+      overrides,
+    );
+    const endpoint = await context.service.create(
+      fixture.companyId,
+      {
+        provider: "feishu",
+        assignedAgentId: fixture.assignedAgentId,
+        name: "Maya in Feishu",
+      },
+      "owner-user",
+    );
+    await context.service.configure(
+      endpoint.id,
+      {
+        action: "configure",
+        credentials: {
+          appId,
+          appSecret: "feishu-interaction-test-secret",
+        },
+      },
+      "owner-user",
+    );
+    const callbacks = context.runtime.configurations.get(
+      endpoint.id,
+    )?.callbacks;
+    if (!callbacks)
+      throw new Error("Fake runtime did not receive Feishu callbacks");
+    return { ...context, endpoint, callbacks };
+  }
+
   async function configuredDiscordEndpoint(
     fixture: Awaited<ReturnType<typeof seedCompany>>,
     overrides: Parameters<typeof createService>[2] = {},
@@ -950,7 +988,7 @@ export function createChatChannelHarness() {
   return {
     get db(): TestDb { return db; },
     get connectionString(): string { return externalTestDatabaseUrl ?? tempDb!.connectionString; },
-    fixtureCompanies, fixtureServices, retireFixtureState, companyPrefixAttempts, freshCompanyPrefix, seedCompany, readChatConversationsByEndpointId, readChatEndpointsById, readIssueCommentsByIssueId, readChatDeliveriesByEndpointId, readChatDeliveriesById, readHeartbeatRunsById, readIssuesById, readChatActionsById, readChatGitHubReviewsByEndpointId, readChatPublicationsByEndpointId, readChatPublicationsById, readChatGitHubRegistrationsByEndpointId, readToolConnectionsById, readChatConversationsById, readIssuesByCompanyId, readChatPublicationsByCommentId, readChatActionsByProviderActionId, readChatPublicationsByIdempotencyKey, readHeartbeatRunsByCompanyId, readAgentWakeupRequestsById, readIssueCommentsByCompanyId, readChatTeamsFileTransfersById, receiptBackedWakeup, createService, createStorageService, retirePublicationFixture, recordSlackUrlVerification, signedSlackWebhookRequest, chatWakeContext, addSelectedChatFinal, qualifySetupRoundTrip, configuredSlackEndpoint, configuredTeamsEndpoint, configuredTelegramEndpoint, configuredDiscordEndpoint, recoverDiscordCommands, deliverMessage, waitForProcessedReceiptRemoval, registeredIdleProbeState, linkLifecycleFixtureActor,
+    fixtureCompanies, fixtureServices, retireFixtureState, companyPrefixAttempts, freshCompanyPrefix, seedCompany, readChatConversationsByEndpointId, readChatEndpointsById, readIssueCommentsByIssueId, readChatDeliveriesByEndpointId, readChatDeliveriesById, readHeartbeatRunsById, readIssuesById, readChatActionsById, readChatGitHubReviewsByEndpointId, readChatPublicationsByEndpointId, readChatPublicationsById, readChatGitHubRegistrationsByEndpointId, readToolConnectionsById, readChatConversationsById, readIssuesByCompanyId, readChatPublicationsByCommentId, readChatActionsByProviderActionId, readChatPublicationsByIdempotencyKey, readHeartbeatRunsByCompanyId, readAgentWakeupRequestsById, readIssueCommentsByCompanyId, readChatTeamsFileTransfersById, receiptBackedWakeup, createService, createStorageService, retirePublicationFixture, recordSlackUrlVerification, signedSlackWebhookRequest, chatWakeContext, addSelectedChatFinal, qualifySetupRoundTrip, configuredSlackEndpoint, configuredTeamsEndpoint, configuredTelegramEndpoint, configuredDiscordEndpoint, configuredFeishuEndpoint, recoverDiscordCommands, deliverMessage, waitForProcessedReceiptRemoval, registeredIdleProbeState, linkLifecycleFixtureActor,
   };
 }
 

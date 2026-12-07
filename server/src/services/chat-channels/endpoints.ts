@@ -133,6 +133,14 @@ function providerSetupState(
           : "https://t.me/BotFather",
         webhookUrl,
       } as const;
+    case "feishu":
+      return {
+        step,
+        authorizationUrl: "https://open.feishu.cn/app",
+        providerUrl: "https://open.feishu.cn/app",
+        // The WebSocket long connection needs no public ingress URL.
+        webhookUrl: null,
+      } as const;
   }
 }
 

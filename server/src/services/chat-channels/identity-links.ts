@@ -204,7 +204,10 @@ export function createChatIdentityLinks(db: Db, options: ChatIdentityLinkOptions
     if (!row || !row.link.expiresAt || row.link.expiresAt <= new Date()) {
       throw unprocessable("This identity-link request is invalid or expired");
     }
-    if (!["active", "verifying"].includes(row.endpoint.status)) throw unprocessable("This connection is not available");
+    // "attention" covers the awaiting-setup-roundtrip state (setup step "test"):
+    // the connect wizard instructs operators to link the observed account from
+    // Access exactly while the connection sits in this state.
+    if (!["active", "verifying", "attention"].includes(row.endpoint.status)) throw unprocessable("This connection is not available");
     const selfService = await slackIdentityLinks.isSelfService(row.link, tokenHash);
     const membership = userId ? await db.select({ status: companyMemberships.status }).from(companyMemberships).where(and(
       eq(companyMemberships.companyId, row.link.companyId), eq(companyMemberships.principalType, "user"), eq(companyMemberships.principalId, userId),
@@ -245,7 +248,7 @@ export function createChatIdentityLinks(db: Db, options: ChatIdentityLinkOptions
     if (!link || !link.expiresAt || link.expiresAt <= new Date())
       throw unprocessable("This identity-link request is invalid or expired");
     const endpointRecordForLink = await endpointRecord(link.endpointId);
-    if (!endpointRecordForLink || !["active", "verifying"].includes(endpointRecordForLink.endpoint.status)) throw unprocessable("This connection is not available");
+    if (!endpointRecordForLink || !["active", "verifying", "attention"].includes(endpointRecordForLink.endpoint.status)) throw unprocessable("This connection is not available");
     const connectReceipt = endpointRecordForLink.endpoint.provider === "slack" ? await slackIdentityLinks.latestConnect(link) : null;
     const confirmationRuntime = connectReceipt ? await confirmationRuntimeFor(endpointRecordForLink.endpoint) : null;
     let confirmationEffectId: string | null = null;
