@@ -1,6 +1,6 @@
 {
-  "inputSha256": "43742a66f2dd438c5913a34840c94188f8ec05fda7fc11c1c8889913cdcf433b",
-  "outputSha256": "d44e2238d0db22352b3fc884c409a47cd769b83ecec2ac5288ac1bc9ddea5eb3",
-  "patchSha256": "f6aab695df1f8d9819ae189386866efd3bd4dc839c7eb7540e25b9225aad5e28",
-  "basis": "Generated with the trusted master lockfile refresh. Review this offline correction and its hashes with the dependency changes."
+  "inputSha256": "045b7a6e7e219bb1c14c7970811f81c5138881f60594f5dd5827a05cdf38ef19",
+  "outputSha256": "045b7a6e7e219bb1c14c7970811f81c5138881f60594f5dd5827a05cdf38ef19",
+  "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "basis": "Refreshed on feat/feishu-chat-channel after reviewing the branch lockfile change (adds @larksuiteoapi/node-sdk@1.77.0 for the Feishu chat channel, the @opencode/cli@2.4.4 npm alias with platform binaries, and their transitive deps; all from registry.npmjs.org). No correction is needed."
 }
