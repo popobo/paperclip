@@ -56,6 +56,7 @@ import {
   resolveLegacyPaperclipDesiredSkillNames,
 } from "@paperclipai/adapter-utils/server-utils";
 import { isOpenCodeUnknownSessionError, parseOpenCodeJsonl, createOpenCodeJsonlParser } from "./parse.js";
+import { openCodeModelArg } from "./model-args.js";
 import {
   ensureOpenCodeModelConfiguredAndAvailable,
   isTruthyEnvFlag,
@@ -92,6 +93,9 @@ function resolveOpenCodeBiller(env: Record<string, string>, provider: string | n
 
 const REMOTE_OPENCODE_MODELS_PROBE_DEFAULT_TIMEOUT_SEC = 20;
 const REMOTE_OPENCODE_MODELS_PROBE_SANDBOX_TIMEOUT_SEC = 120;
+// A real opencode binary answers --version in well under a second; anything
+// still hanging at 2s is a wrapper that cannot be version-gated.
+const OPENCODE_VERSION_PROBE_TIMEOUT_MS = 2000;
 
 export async function ensureRemoteOpenCodeModelConfiguredAndAvailable(input: {
   runId: string;
@@ -251,10 +255,20 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
         child.stdout?.on("data", (chunk: Buffer) => {
           out += chunk.toString();
         });
-        child.on("error", reject);
-        child.on("close", (code) =>
-          code === 0 ? resolve(out) : reject(new Error(`opencode --version exited with ${code}`)),
-        );
+        // A command that never answers --version cannot be version-gated; kill
+        // the probe instead of hanging the run and fall back to unknown below.
+        const probeTimer = setTimeout(() => {
+          child.kill();
+          reject(new Error("opencode --version probe timed out"));
+        }, OPENCODE_VERSION_PROBE_TIMEOUT_MS);
+        child.on("error", () => {
+          clearTimeout(probeTimer);
+          reject(new Error("opencode --version probe failed to spawn"));
+        });
+        child.on("close", (code) => {
+          clearTimeout(probeTimer);
+          code === 0 ? resolve(out) : reject(new Error(`opencode --version exited with ${code}`));
+        });
       });
       const match = /v?(\d+)\./.exec(output.trim());
       dirFlagSupported = match ? Number(match[1]) < 2 : true;
@@ -658,8 +672,7 @@ export async function execute(ctx: AdapterExecutionContext): Promise<AdapterExec
         const args = ["run", "--format", "json"];
         if (printLogs) args.push("--print-logs");
         if (resumeSessionId) args.push("--session", resumeSessionId);
-        if (model) args.push("--model", model);
-        if (variant) args.push("--variant", variant);
+        if (model) args.push("--model", openCodeModelArg(model, variant));
         // OpenCode prefers the inherited PWD over process.cwd(). Use the realized
         // workspace unless the operator already selected a directory explicitly.
         // 2.x CLIs dropped `--dir` and inherit the spawn cwd instead.

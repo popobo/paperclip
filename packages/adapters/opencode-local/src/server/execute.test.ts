@@ -107,6 +107,36 @@ describe("OpenCode local skill injection", () => {
     expect(prompts[1]).toContain("Connection tools:");
   });
 
+  it("passes a configured variant through the model string, not the removed --variant flag", async () => {
+    const commandPath = path.join(configHome, "fake-opencode-variant");
+    await fs.writeFile(commandPath, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    runProcessMock.mockReset().mockResolvedValue(probeResult({
+      stdout: JSON.stringify({ type: "text", sessionID: "variant-session", part: { text: "done" } }),
+    }));
+    const result = await execute({
+      runId: "run-variant-model-string",
+      agent: { id: "agent-1", companyId: "company-1", name: "OpenCode", adapterType: "opencode_local", adapterConfig: {} },
+      runtime: { sessionId: null, sessionParams: null, sessionDisplayId: null, taskKey: null },
+      config: {
+        command: commandPath,
+        cwd: configHome,
+        model: "openai/gpt-5",
+        variant: "max",
+        env: { OPENCODE_ALLOW_ALL_MODELS: "1" },
+      },
+      context: createPromptContextFixture(),
+      onLog: async () => {},
+      onMeta: async () => {},
+    });
+    expect(result.exitCode).toBe(0);
+    const executionCall = runProcessMock.mock.calls.at(-1)!;
+    const args = executionCall[3] as string[];
+    expect(args).toContain("--model");
+    expect(args).toContain("openai/gpt-5#max");
+    expect(args).not.toContain("--variant");
+    expect(args).not.toContain("max");
+  });
+
   it("injects runtime skills into the configured child HOME", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "paperclip-opencode-configured-home-"));
     const processHome = path.join(root, "process-home");
