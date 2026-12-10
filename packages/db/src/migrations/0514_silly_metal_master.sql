@@ -1,3 +1,4 @@
+-- paperclip:migration-compat online_compatible: widens both provider CHECK constraints by adding 'feishu'; every value the previous constraint accepted is still accepted, and the previous release never writes 'feishu', so its writes keep validating. Both tables are small, so the validation scan holds its lock briefly.
 ALTER TABLE "chat_endpoints" DROP CONSTRAINT "chat_endpoints_provider_check";--> statement-breakpoint
 ALTER TABLE "chat_external_principals" DROP CONSTRAINT "chat_external_principals_provider_check";--> statement-breakpoint
 ALTER TABLE "chat_endpoints" ADD CONSTRAINT "chat_endpoints_provider_check" CHECK ("chat_endpoints"."provider" in ('slack', 'github', 'discord', 'microsoft-teams', 'telegram', 'speko', 'agentmail', 'imessage-photon', 'feishu'));--> statement-breakpoint
